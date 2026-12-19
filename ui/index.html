@@ -187,6 +187,24 @@
   </div>
 </div>
 
+<div class="dock-bubble" id="dockBubble" title="最近收到 · 悬停展开">
+  <span class="dock-bubble-mark"><svg><use href="#i-arrow"/></svg></span>
+  <i class="dock-bubble-dot"></i>
+</div>
+
+<div class="dock-panel" id="dockPanel">
+  <header class="dock-head">
+    <div class="dock-head-copy">
+      <span class="dock-kicker">最近收到</span>
+      <h2>星传</h2>
+      <p id="dockStatus">等待连接</p>
+    </div>
+    <button class="dock-restore" id="dockRestore" type="button"><svg><use href="#i-external"/></svg>打开主窗口</button>
+  </header>
+  <div class="dock-list" id="dockList"></div>
+  <footer class="dock-foot">悬停展开 · 移开自动收起</footer>
+</div>
+
 <script src="qr.js"></script>
 <script src="app.js"></script>
 </body>

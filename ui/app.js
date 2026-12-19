@@ -15,6 +15,14 @@
   var netIndex = 0;
   var peerTimer = null;
   var manualOpen = false;
+  var dockMode = 'full';
+  var edgeTimer = null;
+  var leaveTimer = null;
+  var ignoreMovesUntil = 0;
+  var appWindow = null;
+  if (isApp && TAURI.window && TAURI.window.getCurrentWindow) {
+    try { appWindow = TAURI.window.getCurrentWindow(); } catch (err) { appWindow = null; }
+  }
 
   function currentUrl() {
     if (!S.urls || !S.urls.length) return '';
@@ -51,6 +59,7 @@
     renderInbox();
     renderOutbox();
     renderConnect();
+    renderDock();
   }
 
   function tileHTML(item) {
@@ -317,6 +326,47 @@
     previewItem = null;
   }
 
+  function setDockUI(mode) {
+    var root = document.documentElement;
+    if (mode === 'full') root.removeAttribute('data-dock');
+    else root.setAttribute('data-dock', mode);
+    renderDock();
+  }
+
+  function renderDock() {
+    var status = $('#dockStatus');
+    if (status) {
+      status.textContent = S.port ? (S.connected ? '手机已连接' : '等待扫码') : '服务未启动';
+    }
+    var list = $('#dockList');
+    if (!list) return;
+    var items = (S.inbox || []).slice(0, 24);
+    if (!items.length) {
+      list.innerHTML = '<p class="dock-empty">还没有收到照片<br>用手机扫描窗口右侧二维码</p>';
+      return;
+    }
+    list.innerHTML = items.map(function (item) {
+      var title = item.kind === 'text' ? '文字消息' : item.name;
+      var sub = item.kind === 'text'
+        ? String(item.text || '').replace(/\s+/g, ' ').slice(0, 70)
+        : fmtSize(item.size) + (item.at ? ' · ' + item.at : '');
+      var thumb;
+      if (item.kind === 'image') {
+        thumb = '<span class="dock-thumb"><img src="' + thumbUrl(item) + '" alt="" loading="lazy"></span>';
+      } else {
+        var ico = item.kind === 'text' ? 'quote' : item.kind === 'video' ? 'play' : 'file';
+        thumb = '<span class="dock-thumb' + (item.kind === 'text' ? ' text' : '') + '">' + icon(ico) + '</span>';
+      }
+      return '<button class="dock-item" type="button" data-id="' + esc(item.id) + '">' +
+        thumb +
+        '<span class="dock-info"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' +
+        '</button>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('img'), function (img) {
+      img.addEventListener('error', function () { img.style.display = 'none'; }, { once: true });
+    });
+  }
+
   /* ---------------- tabs ---------------- */
   function setTab(name) {
     activeTab = name;
@@ -332,6 +382,89 @@
   async function refreshState() {
     S = await invoke('get_state');
     renderAll();
+  }
+
+  function scheduleEdgeCheck() {
+    if (!isApp || dockMode !== 'full' || Date.now() < ignoreMovesUntil) return;
+    clearTimeout(edgeTimer);
+    edgeTimer = setTimeout(async function () {
+      if (dockMode !== 'full') return;
+      dockMode = 'checking';
+      try {
+        var docked = await invoke('dock_if_near_edge');
+        if (docked) {
+          dockMode = 'bubble';
+          setDockUI('bubble');
+        } else {
+          dockMode = 'full';
+        }
+      } catch (err) {
+        dockMode = 'full';
+      }
+    }, 320);
+  }
+
+  function setupEdgeDock() {
+    if (!isApp) return;
+    if (appWindow && appWindow.onMoved) {
+      try {
+        var maybe = appWindow.onMoved(function () { scheduleEdgeCheck(); });
+        if (maybe && maybe.catch) maybe.catch(function () {});
+      } catch (err) {
+        /* fall back to polling below */
+      }
+    } else {
+      setInterval(scheduleEdgeCheck, 900);
+    }
+  }
+
+  async function expandDock() {
+    clearTimeout(leaveTimer);
+    if (dockMode !== 'bubble') return;
+    dockMode = 'expanding';
+    try {
+      await invoke('expand_dock_window');
+      dockMode = 'panel';
+      setDockUI('panel');
+    } catch (err) {
+      dockMode = 'bubble';
+    }
+  }
+
+  async function collapseDock() {
+    if (dockMode !== 'panel') return;
+    dockMode = 'collapsing';
+    try {
+      await invoke('collapse_dock_window');
+      dockMode = 'bubble';
+      setDockUI('bubble');
+    } catch (err) {
+      dockMode = 'panel';
+    }
+  }
+
+  async function restoreFromDock() {
+    if (dockMode === 'full') return;
+    clearTimeout(edgeTimer);
+    clearTimeout(leaveTimer);
+    var previous = dockMode;
+    dockMode = 'restoring';
+    try {
+      await invoke('restore_window_from_dock');
+      setDockUI('full');
+      dockMode = 'full';
+      ignoreMovesUntil = Date.now() + 1500;
+      renderAll();
+    } catch (err) {
+      dockMode = previous;
+      toast('打开主窗口失败：' + err, 'err');
+    }
+  }
+
+  function scheduleDockLeave() {
+    if (dockMode !== 'panel') return;
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(collapseDock, 420);
   }
 
   async function addPaths(paths) {
@@ -549,6 +682,20 @@
       if (previewItem.kind === 'text') copyText(previewItem.text || '', '文字已复制');
       else copyText(previewItem.path || '', '路径已复制');
     });
+    $('#dockBubble').addEventListener('mouseenter', expandDock);
+    $('#dockRestore').addEventListener('click', restoreFromDock);
+    $('#dockList').addEventListener('click', function (event) {
+      var row = event.target.closest('.dock-item');
+      if (!row) return;
+      var item = (S.inbox || []).filter(function (i) { return i.id === row.dataset.id; })[0];
+      if (!item) return;
+      if (item.kind === 'text') copyText(item.text || '', '文字已复制');
+      else doAction('open', item);
+    });
+    document.addEventListener('mouseenter', function () {
+      clearTimeout(leaveTimer);
+    });
+    document.addEventListener('mouseleave', scheduleDockLeave);
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && $('#modal').classList.contains('on')) closePreview();
     });
@@ -654,6 +801,8 @@
     if (cmd === 'copy_text') return true;
     if (cmd === 'open_firewall') return '已弹出授权窗口';
     if (cmd === 'quit_app') return true;
+    if (cmd === 'dock_if_near_edge') return false;
+    if (cmd === 'expand_dock_window' || cmd === 'collapse_dock_window' || cmd === 'restore_window_from_dock') return true;
     return null;
   }
 
@@ -672,6 +821,16 @@
       S = mockState();
     }
     renderAll();
+    if (!isApp) {
+      var previewDock = new URLSearchParams(location.search).get('dock');
+      if (previewDock === 'bubble' || previewDock === 'panel') {
+        dockMode = previewDock;
+        setDockUI(dockMode);
+      }
+    } else {
+      ignoreMovesUntil = Date.now() + 1500;
+      setupEdgeDock();
+    }
     setInterval(function () {
       if (S.connected && Date.now() - (S.lastPeer || 0) > 24000) setConnected(false);
     }, 4000);

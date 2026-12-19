@@ -42,6 +42,8 @@ When a phone connects, the whole right-hand connection sidebar slides away so th
 - Duplicate names get a numeric suffix; Chinese and spaces in file names work
 - **Pairing PIN and port are persisted** — no re-scan after restarting the app or the PC
 - The right connection sidebar collapses fully while a phone is connected and reopens after it disconnects
+- Drag the window to the right edge of the screen to shrink it into a floating edge bubble; hover to expand a recent-images / text list, move away to collapse it
+- Use **Open main window** in the expanded edge panel to restore the full window
 - Single instance on Windows: launching again just focuses the existing window
 - Built-in “Fix connection” button for the Windows Firewall rule
 
@@ -67,6 +69,7 @@ Get the installer for your platform from [Releases](https://github.com/so2bin/st
 3. Pick photos — they are saved to `~/Pictures/星传/<date>/` (`C:\Users\<you>\Pictures\星传\<date>\` on Windows).
 4. To send files the other way, drag them into the app window and download them from the phone page.
 5. To send text / links to the phone, type it in **发送到手机** and copy it from **电脑发来的内容** on the phone.
+6. Drag the window onto the right screen edge to turn it into a floating edge bubble; hover to open the recent items panel, and use **Open main window** to restore the full window.
 
 The PIN and port live in:
 
