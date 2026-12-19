@@ -29,7 +29,7 @@ StarDrop takes the LAN + mobile browser route:
 </tr>
 </table>
 
-When a phone connects, the QR panel collapses to a single “Phone connected” row. Click the header to expand it again; it reopens automatically about 25 seconds after the phone disconnects.
+When a phone connects, the whole right-hand connection sidebar slides away so the file list can use the full window width. Use the phone button in the top bar to bring it back; it reopens automatically about 25 seconds after the phone disconnects.
 
 ## Features
 
@@ -41,7 +41,7 @@ When a phone connects, the QR panel collapses to a single “Phone connected” 
 - Auto archive by date: `~/Pictures/星传/YYYY-MM-DD/` (`C:\Users\<you>\Pictures\星传\...` on Windows)
 - Duplicate names get a numeric suffix; Chinese and spaces in file names work
 - **Pairing PIN and port are persisted** — no re-scan after restarting the app or the PC
-- QR panel auto-collapses while a phone is connected and reopens after it disconnects
+- The right connection sidebar collapses fully while a phone is connected and reopens after it disconnects
 - Single instance on Windows: launching again just focuses the existing window
 - Built-in “Fix connection” button for the Windows Firewall rule
 

@@ -194,6 +194,15 @@
   }
 
   /* ---------------- connection panel ---------------- */
+  function setSideCollapsed(collapsed) {
+    var card = $('#connectCard');
+    var layout = document.querySelector('.layout');
+    var toggle = $('#sideToggle');
+    if (card) card.classList.toggle('collapsed', collapsed);
+    if (layout) layout.classList.toggle('side-collapsed', collapsed);
+    if (toggle) toggle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
   function setConnected(on, collapse) {
     var wasConnected = !!S.connected;
     S.connected = on;
@@ -205,7 +214,7 @@
     if (!on) {
       manualOpen = false;
       clearTimeout(peerTimer);
-      card.classList.remove('collapsed');
+      setSideCollapsed(false);
       return;
     }
     if (!wasConnected) manualOpen = false;
@@ -214,7 +223,7 @@
     if (!manualOpen && !card.classList.contains('collapsed')) {
       clearTimeout(peerTimer);
       peerTimer = setTimeout(function () {
-        if (S.connected && !manualOpen) card.classList.add('collapsed');
+        if (S.connected && !manualOpen) setSideCollapsed(true);
       }, 2600);
     }
   }
@@ -458,9 +467,17 @@
 
     $('#connectHead').addEventListener('click', function () {
       var card = $('#connectCard');
-      card.classList.toggle('collapsed');
-      manualOpen = !card.classList.contains('collapsed');
+      var collapse = !card.classList.contains('collapsed');
+      setSideCollapsed(collapse);
+      manualOpen = !collapse;
       if (manualOpen) clearTimeout(peerTimer);
+    });
+    $('#sideToggle').addEventListener('click', function () {
+      var layout = document.querySelector('.layout');
+      var collapse = !layout.classList.contains('side-collapsed');
+      clearTimeout(peerTimer);
+      setSideCollapsed(collapse);
+      manualOpen = !collapse;
     });
     $('#netCount').addEventListener('click', function () {
       if (!S.urls || S.urls.length < 2) return;
