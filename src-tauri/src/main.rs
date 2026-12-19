@@ -13,8 +13,8 @@ fn fit_window(window: &tauri::WebviewWindow) {
     if let Ok(Some(monitor)) = window.current_monitor() {
         let scale = monitor.scale_factor();
         let logical = monitor.size().to_logical::<f64>(scale);
-        let width = (logical.width - 110.0).clamp(880.0, 1140.0);
-        let height = (logical.height - 110.0).clamp(560.0, 780.0);
+        let width = (logical.width - 110.0).clamp(420.0, 1140.0);
+        let height = (logical.height - 110.0).clamp(400.0, 780.0);
         let _ = window.set_size(LogicalSize::new(width, height));
         let _ = window.center();
     }
