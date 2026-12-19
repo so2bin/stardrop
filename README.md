@@ -36,6 +36,7 @@ When a phone connects, the QR panel collapses to a single “Phone connected” 
 - Scan a QR code on the phone, then pick photos / videos or take a photo — multi-select, progress, original quality
 - Drag files onto the desktop window to make them downloadable from the phone
 - Send text / links from the phone, copy them from a desktop card
+- Send text from the desktop to the phone; copy it from a phone card, with links tappable
 - Full-screen preview; open the file, reveal it in the file manager, copy its path
 - Auto archive by date: `~/Pictures/星传/YYYY-MM-DD/` (`C:\Users\<you>\Pictures\星传\...` on Windows)
 - Duplicate names get a numeric suffix; Chinese and spaces in file names work
@@ -65,6 +66,7 @@ Get the installer for your platform from [Releases](https://github.com/so2bin/st
 2. Scan the QR code in the app with the phone camera or browser.
 3. Pick photos — they are saved to `~/Pictures/星传/<date>/` (`C:\Users\<you>\Pictures\星传\<date>\` on Windows).
 4. To send files the other way, drag them into the app window and download them from the phone page.
+5. To send text / links to the phone, type it in **发送到手机** and copy it from **电脑发来的内容** on the phone.
 
 The PIN and port live in:
 
@@ -163,6 +165,7 @@ scripts/                                 build / package scripts
 | GET | `/api/outbox?k=` | Pending downloads for the phone (presence heartbeat) |
 | POST | `/api/upload?name=` | Phone upload; raw body streamed to disk |
 | POST | `/api/text` | Send text from the phone |
+| POST | `/api/outbox/text` | Desktop adds text to the outbox for the phone |
 | POST | `/api/outbox?name=` | Desktop file picker adds a file to the outbox |
 | GET | `/thumb?id=&k=` | Thumbnail |
 | GET | `/file?id=&k=` | Original image / video, inline |

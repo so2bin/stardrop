@@ -197,6 +197,35 @@
 
   /* ---------------- receive list ---------------- */
   var recvBusy = false;
+  var recvItems = [];
+  function linkify(text) {
+    var safe = esc(text);
+    return safe.replace(/https?:\/\/[^\s<]+/g, function (url) {
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
+    });
+  }
+  function copyFallback(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(area);
+    return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+  }
+  function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return copyFallback(text); });
+    }
+    return Promise.resolve().then(function () { return copyFallback(text); });
+  }
   async function loadRecv() {
     if (recvBusy) return;
     recvBusy = true;
@@ -207,7 +236,8 @@
         return;
       }
       var data = await res.json();
-      renderRecv(data.items || []);
+      recvItems = data.items || [];
+      renderRecv(recvItems);
       $('#netWarn').classList.remove('on');
       $('#pcChip').classList.add('ok');
     } catch (err) {
@@ -220,10 +250,21 @@
   function renderRecv(items) {
     var list = $('#recvList');
     if (!items.length) {
-      list.innerHTML = '<p class="muted">电脑还没有发送文件</p>';
+      list.innerHTML = '<p class="muted">电脑还没有发送内容</p>';
       return;
     }
     list.innerHTML = items.map(function (item) {
+      if (item.kind === 'text') {
+        return '<div class="recv-text-card">' +
+          '<div class="recv-text-head">' +
+          '<span class="recv-text-label">' + icon('text') + ' 电脑发来的文字</span>' +
+          '<span class="recv-text-time">' + esc(item.at || '') + '</span>' +
+          '<button class="copy-btn" type="button" data-copy-id="' + esc(item.id) + '" aria-label="复制文字">' +
+          icon('copy') + '<span>复制</span></button>' +
+          '</div>' +
+          '<div class="recv-text-body">' + linkify(item.text || '') + '</div>' +
+          '</div>';
+      }
       var thumb = item.kind === 'image'
         ? '<img src="/thumb?id=' + encodeURIComponent(item.id) + '&k=' + encodeURIComponent(KEY) + '" alt="">'
         : icon(item.kind === 'video' ? 'video' : 'file');
@@ -297,6 +338,18 @@
       if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') sendText();
     });
     $('#refreshRecv').addEventListener('click', function () { loadRecv(); });
+    $('#recvList').addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-copy-id]');
+      if (!btn) return;
+      var item = recvItems.filter(function (i) { return i.id === btn.dataset.copyId; })[0];
+      if (!item) return;
+      copyToClipboard(item.text || '').then(function () {
+        toast('已复制文字');
+        buzz();
+      }).catch(function () {
+        toast('复制失败，请长按文字选择', true);
+      });
+    });
     $('#pinGo').addEventListener('click', submitPin);
     $('#pinInput').addEventListener('input', function (event) {
       event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4);

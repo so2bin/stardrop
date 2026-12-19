@@ -9,6 +9,7 @@
 <body>
 <svg class="sprite" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 11.5L20 4l-4.2 16-4.3-6.2z"/><path d="M11.5 13.8L20 4"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17.5z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v7A2.5 2.5 0 0 0 6.5 15"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
@@ -71,6 +72,19 @@
       </div>
 
       <div class="panel hidden" id="panel-send">
+        <div class="textsend" id="textsend">
+          <div class="textsend-head">
+            <div class="textsend-icon"><svg><use href="#i-quote"/></svg></div>
+            <div class="textsend-title">
+              <h3>发文字到手机</h3>
+              <p>链接、地址、验证码，手机上直接复制</p>
+            </div>
+          </div>
+          <div class="textsend-row">
+            <textarea id="sendTextInput" rows="2" maxlength="20000" placeholder="输入要发到手机的文字…" enterkeyhint="send"></textarea>
+            <button class="btn primary textsend-btn" id="sendTextBtn" type="button"><svg><use href="#i-send"/></svg>发送</button>
+          </div>
+        </div>
         <div class="dropzone" id="dropzone">
           <div class="dz-icon"><svg><use href="#i-plus"/></svg></div>
           <div class="dz-text">

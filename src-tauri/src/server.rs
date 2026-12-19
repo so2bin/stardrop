@@ -130,6 +130,29 @@ fn handle_conn(stream: TcpStream, shared: Arc<Shared>) -> io::Result<()> {
             }
             receive_file(&mut writer, &mut reader, &shared, &query, &headers, true)?;
         }
+        ("POST", "/api/outbox/text") => {
+            if !authorized(&shared, &query, &headers) {
+                unauthorized(&mut writer)?;
+                return Ok(());
+            }
+            let body = read_small_body(&mut reader, &headers)?;
+            let text = String::from_utf8_lossy(&body).trim().to_string();
+            if text.is_empty() {
+                json_response(&mut writer, 400, &serde_json::json!({"ok": false, "error": "empty"}))?;
+                return Ok(());
+            }
+            if text.chars().count() > 20_000 {
+                json_response(
+                    &mut writer,
+                    413,
+                    &serde_json::json!({"ok": false, "error": "too long", "message": "文字不能超过 20000 字"}),
+                )?;
+                return Ok(());
+            }
+            let item = shared.text_item(text, "desktop");
+            shared.push_outbox(item.clone());
+            json_response(&mut writer, 200, &serde_json::json!({"ok": true, "item": item}))?;
+        }
         ("POST", "/api/upload") => {
             if !authorized(&shared, &query, &headers) {
                 unauthorized(&mut writer)?;

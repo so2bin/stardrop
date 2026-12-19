@@ -186,6 +186,28 @@ h1 em {
 .dl:active { background: rgba(124, 92, 255, 0.3); }
 .dl svg { width: 16px; height: 16px; }
 .recv-list .muted { text-align: center; padding: 12px 0; }
+.recv-text-card {
+  margin: 8px 0; padding: 11px 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.075);
+}
+.recv-text-card:first-child { margin-top: 0; }
+.recv-text-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.recv-text-label { display: inline-flex; align-items: center; gap: 5px; color: #c3b5ff; font-size: 10.5px; font-weight: 600; letter-spacing: .2px; }
+.recv-text-label svg { width: 13px; height: 13px; }
+.recv-text-time { font-family: var(--mono); font-size: 9.5px; color: var(--dim); }
+.copy-btn {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+  height: 28px; padding: 0 9px; border-radius: 9px; color: #c3b5ff;
+  background: rgba(124, 92, 255, 0.14); border: 1px solid rgba(124, 92, 255, 0.22);
+  font-size: 10.5px;
+}
+.copy-btn:active { background: rgba(124, 92, 255, 0.3); }
+.copy-btn svg { width: 13px; height: 13px; }
+.recv-text-body {
+  white-space: pre-wrap; word-break: break-word; color: var(--text);
+  font-size: 13px; line-height: 1.62; max-height: 300px; overflow-y: auto; user-select: text;
+}
+.recv-text-body a { color: #b9a9ff; text-decoration: underline; text-underline-offset: 2px; }
 
 .foot { display: flex; flex-direction: column; align-items: center; gap: 9px; margin: 28px 20px 0; padding-bottom: 10px; }
 .foot span { font-size: 10px; color: #454a5a; letter-spacing: 0.3px; }

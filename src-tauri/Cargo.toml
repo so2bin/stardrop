@@ -1,6 +1,6 @@
 [package]
 name = "stardrop"
-version = "1.0.0"
+version = "1.0.1"
 description = "星传 StarDrop - 手机照片秒传电脑"
 authors = ["StarDrop"]
 edition = "2021"

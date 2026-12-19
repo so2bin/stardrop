@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
 
   var TAURI = window.__TAURI__;
@@ -116,13 +116,30 @@
     if (!items.length) {
       $('#statLine').innerHTML = '';
     } else if (activeTab === 'send') {
-      $('#statLine').innerHTML = '<b>' + items.length + '</b> 个文件待手机下载 · <b>' + fmtSize(total) + '</b>';
+      var textCount = items.filter(function (i) { return i.kind === 'text'; }).length;
+      var fileCount = items.length - textCount;
+      var parts = [];
+      if (fileCount) parts.push('<b>' + fileCount + '</b> 个文件');
+      if (textCount) parts.push('<b>' + textCount + '</b> 条文字');
+      $('#statLine').innerHTML = parts.join(' · ') + '待手机接收';
     } else {
       $('#statLine').innerHTML = '今日已接收 <b>' + items.length + '</b> 个文件 · <b>' + fmtSize(total) + '</b>';
     }
   }
 
   function sendRowHTML(item) {
+    if (item.kind === 'text') {
+      var preview = String(item.text || item.name || '').replace(/\s+/g, ' ').slice(0, 90);
+      return '<div class="send-row text-row" data-id="' + esc(item.id) + '">' +
+        '<div class="send-thumb text-thumb">' + icon('quote') + '</div>' +
+        '<div class="send-info"><span class="name">文字消息</span>' +
+        '<span class="sub">' + esc(preview) + '</span></div>' +
+        '<span class="send-tag">手机可复制</span>' +
+        '<div class="send-actions">' +
+        '<button class="ta" data-act="copy" title="复制文字">' + icon('copy') + '</button>' +
+        '<button class="ta danger" data-act="remove" title="移出待发送列表">' + icon('x') + '</button>' +
+        '</div></div>';
+    }
     var ext = (item.ext || '').toUpperCase();
     var thumb = item.kind === 'image'
       ? '<img src="' + thumbUrl(item) + '" alt="">'
@@ -256,7 +273,7 @@
         renderInbox();
         renderOutbox();
         await invoke('remove_item', { id: item.id, list: list });
-        toast('已从列表移除，文件仍保留在磁盘');
+        toast(item.kind === 'text' ? '已从待发送列表移除' : '已从列表移除，文件仍保留在磁盘');
       }
     } catch (err) {
       toast(String(err), 'err');
@@ -320,6 +337,52 @@
       }
     } catch (err) {
       toast(String(err), 'err');
+    }
+  }
+
+  async function sendTextToPhone() {
+    var input = $('#sendTextInput');
+    var text = (input.value || '').trim();
+    if (!text) {
+      input.focus();
+      toast('先输入要发送的文字', 'warn');
+      return;
+    }
+    if (!isApp) {
+      var preview = text.replace(/\s+/g, ' ').slice(0, 40);
+      S.outbox.unshift({
+        id: 'mocktext' + Date.now(), name: preview || '文字消息', path: '', size: text.length,
+        kind: 'text', ext: 'txt', at: '刚刚', text: text, source: 'desktop'
+      });
+      input.value = '';
+      setTab('send');
+      renderOutbox();
+      toast('文字已发到手机（预览）');
+      return;
+    }
+    if (!S.port) {
+      toast('服务还未启动，暂时不能发送', 'err');
+      return;
+    }
+    var btn = $('#sendTextBtn');
+    btn.disabled = true;
+    btn.classList.add('sending');
+    try {
+      var res = await fetch(
+        'http://127.0.0.1:' + S.port + '/api/outbox/text?k=' + encodeURIComponent(S.pin),
+        { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: text }
+      );
+      var data = await res.json().catch(function () { return null; });
+      if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
+      input.value = '';
+      setTab('send');
+      toast('文字已发到手机');
+      await refreshState();
+    } catch (err) {
+      toast('发送失败：' + err.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('sending');
     }
   }
 
@@ -441,6 +504,13 @@
       }
     });
 
+    $('#sendTextBtn').addEventListener('click', sendTextToPhone);
+    $('#sendTextInput').addEventListener('keydown', function (event) {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+        event.preventDefault();
+        sendTextToPhone();
+      }
+    });
     $('#dropzone').addEventListener('click', function () { $('#fileInput').click(); });
     $('#pickFiles').addEventListener('click', function (event) {
       event.stopPropagation();
@@ -536,6 +606,7 @@
       kind: 'text', ext: 'txt', at: '14:35', text: '今晚 7 点老地方见，我把地址发你：\n滨江路 88 号 · 三楼露台', source: 'phone'
     });
     var outbox = [
+      { id: 'outtext', name: '今晚 7 点老地方见', path: '', size: 48, kind: 'text', ext: 'txt', at: '14:32', text: '今晚 7 点老地方见，我把地址发你：\n滨江路 88 号 · 三楼露台', source: 'desktop' },
       { id: 'out1', name: '行程单.pdf', path: 'C:\\Users\\you\\Documents\\行程单.pdf', size: 284000, kind: 'file', ext: 'pdf', at: '14:30' },
       { id: 'out2', name: 'DSC_8842.jpg', path: 'C:\\Users\\you\\Pictures\\DSC_8842.jpg', size: 5240000, kind: 'image', ext: 'jpg', at: '14:31', demo: demoImage('#5b6cff', '#1b2250', 'DSC_8842') }
     ];
