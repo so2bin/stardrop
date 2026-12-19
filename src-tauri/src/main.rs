@@ -9,8 +9,8 @@ use model::{Item, Shared};
 use std::sync::{Arc, Mutex, OnceLock};
 use tauri::{LogicalSize, Manager, PhysicalPosition, PhysicalSize, State};
 
-const DOCK_BUBBLE: u32 = 58;
-const DOCK_PANEL_WIDTH: u32 = 336;
+const DOCK_BUBBLE: u32 = 52;
+const DOCK_PANEL_WIDTH: u32 = 352;
 const FULL_MIN_WIDTH: u32 = 420;
 const FULL_MIN_HEIGHT: u32 = 400;
 
@@ -77,6 +77,7 @@ fn dock_if_near_edge(window: tauri::WebviewWindow) -> Result<bool, String> {
         .map_err(|e| e.to_string())?;
     window.set_resizable(false).map_err(|e| e.to_string())?;
     window.set_decorations(false).map_err(|e| e.to_string())?;
+    let _ = window.set_shadow(false);
     window.set_always_on_top(true).map_err(|e| e.to_string())?;
     window.set_skip_taskbar(true).map_err(|e| e.to_string())?;
     window
@@ -149,6 +150,7 @@ fn restore_window_from_dock(window: tauri::WebviewWindow) -> Result<(), String> 
         .map_err(|e| e.to_string())?;
     window.set_resizable(true).map_err(|e| e.to_string())?;
     window.set_decorations(true).map_err(|e| e.to_string())?;
+    let _ = window.set_shadow(true);
     window.set_always_on_top(false).map_err(|e| e.to_string())?;
     window.set_skip_taskbar(false).map_err(|e| e.to_string())?;
     window.set_size(saved.inner).map_err(|e| e.to_string())?;

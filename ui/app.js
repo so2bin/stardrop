@@ -334,10 +334,6 @@
   }
 
   function renderDock() {
-    var status = $('#dockStatus');
-    if (status) {
-      status.textContent = S.port ? (S.connected ? '手机已连接' : '等待扫码') : '服务未启动';
-    }
     var list = $('#dockList');
     if (!list) return;
     var items = (S.inbox || []).slice(0, 24);
@@ -346,20 +342,27 @@
       return;
     }
     list.innerHTML = items.map(function (item) {
-      var title = item.kind === 'text' ? '文字消息' : item.name;
-      var sub = item.kind === 'text'
-        ? String(item.text || '').replace(/\s+/g, ' ').slice(0, 70)
-        : fmtSize(item.size) + (item.at ? ' · ' + item.at : '');
-      var thumb;
-      if (item.kind === 'image') {
-        thumb = '<span class="dock-thumb"><img src="' + thumbUrl(item) + '" alt="" loading="lazy"></span>';
-      } else {
-        var ico = item.kind === 'text' ? 'quote' : item.kind === 'video' ? 'play' : 'file';
-        thumb = '<span class="dock-thumb' + (item.kind === 'text' ? ' text' : '') + '">' + icon(ico) + '</span>';
+      var at = item.at ? esc(item.at) : '';
+      if (item.kind === 'text') {
+        return '<button class="dock-item text-item" type="button" data-id="' + esc(item.id) + '">' +
+          '<span class="dock-text-mark">' + icon('quote') + '</span>' +
+          '<span class="dock-info"><b>文字消息</b>' +
+          '<span class="dock-text-body">' + esc(item.text || '') + '</span>' +
+          '<span class="dock-meta">' + at + '</span></span>' +
+          '</button>';
       }
-      return '<button class="dock-item" type="button" data-id="' + esc(item.id) + '">' +
-        thumb +
-        '<span class="dock-info"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' +
+      if (item.kind === 'image') {
+        return '<button class="dock-item image-item" type="button" data-id="' + esc(item.id) + '">' +
+          '<span class="dock-thumb"><img src="' + thumbUrl(item) + '" alt="" loading="lazy"></span>' +
+          '<span class="dock-info"><b>' + esc(item.name) + '</b>' +
+          '<small>' + fmtSize(item.size) + (at ? ' · ' + at : '') + '</small></span>' +
+          '</button>';
+      }
+      var ico = item.kind === 'video' ? 'play' : 'file';
+      return '<button class="dock-item file-item" type="button" data-id="' + esc(item.id) + '">' +
+        '<span class="dock-thumb">' + icon(ico) + '</span>' +
+        '<span class="dock-info"><b>' + esc(item.name) + '</b>' +
+        '<small>' + fmtSize(item.size) + (at ? ' · ' + at : '') + '</small></span>' +
         '</button>';
     }).join('');
     Array.prototype.forEach.call(list.querySelectorAll('img'), function (img) {

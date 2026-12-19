@@ -432,57 +432,66 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 /* ---------- right-edge dock ---------- */
 .dock-bubble, .dock-panel { display: none; }
+html[data-dock="bubble"] body, html[data-dock="panel"] body { background: transparent; }
 html[data-dock="bubble"] .app, html[data-dock="panel"] .app { display: none; }
 html[data-dock="bubble"] .dock-bubble { display: flex; }
 html[data-dock="panel"] .dock-panel { display: flex; }
 .dock-bubble {
-  position: fixed; inset: 0; align-items: center; justify-content: center; cursor: pointer;
-  background: radial-gradient(circle at 30% 20%, rgba(124, 92, 255, 0.35), transparent 62%), #08090d;
+  position: fixed; inset: 0; align-items: center; justify-content: center;
+  background: transparent;
 }
 .dock-bubble-mark {
-  width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
-  color: #fff; background: linear-gradient(150deg, #8b6bff 0%, #6a5cff 45%, #2cc9e6 100%);
-  box-shadow: 0 8px 22px -10px rgba(124, 92, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  display: grid; place-items: center; width: 32px; height: 32px; color: #fff;
+  transition: transform 0.18s ease;
 }
-.dock-bubble-mark svg { width: 21px; height: 21px; }
-.dock-bubble-dot {
-  position: absolute; right: 7px; top: 7px; width: 8px; height: 8px; border-radius: 50%;
-  background: #45e0a8; box-shadow: 0 0 0 3px rgba(69, 224, 168, 0.16);
-}
+.dock-bubble:hover .dock-bubble-mark { transform: scale(1.1); }
+.dock-bubble-mark svg { width: 32px; height: 32px; overflow: visible; }
 .dock-panel {
-  position: fixed; inset: 0; flex-direction: column; overflow: hidden;
-  background: radial-gradient(circle at 90% 0%, rgba(124, 92, 255, 0.14), transparent 32%), #08090d;
+  position: fixed; inset: 0; flex-direction: column; overflow: hidden; box-sizing: border-box;
+  padding: 6px 6px 8px; border: 1px solid rgba(255, 255, 255, 0.09); border-right: 0;
+  border-radius: 18px 0 0 18px;
+  background: linear-gradient(180deg, rgba(16, 18, 26, 0.98), rgba(8, 9, 13, 0.98));
 }
-.dock-head {
-  flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-  padding: 18px 16px 13px; border-bottom: 1px solid var(--line);
-}
-.dock-kicker { font-family: var(--mono); font-size: 9px; letter-spacing: 1.3px; color: var(--dim); text-transform: uppercase; }
-.dock-head h2 { margin: 5px 0 3px; font-size: 20px; font-weight: 650; }
-.dock-head p { margin: 0; font-size: 10.5px; color: var(--muted); }
 .dock-restore {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px;
-  border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
-  color: var(--muted); font-size: 10px; white-space: nowrap;
+  position: absolute; top: 10px; right: 10px; z-index: 2; width: 30px; height: 30px; border-radius: 9px;
+  display: grid; place-items: center; color: var(--muted);
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
 }
-.dock-restore:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
-.dock-restore svg { width: 12px; height: 12px; }
-.dock-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 11px 12px 12px; }
+.dock-restore:hover { color: var(--text); background: rgba(255, 255, 255, 0.1); }
+.dock-restore svg { width: 13px; height: 13px; }
+.dock-list {
+  flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 6px; padding: 38px 4px 4px;
+}
+.dock-list::-webkit-scrollbar { width: 3px; }
+.dock-list::-webkit-scrollbar-track { background: transparent; }
+.dock-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+.dock-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
 .dock-item {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; text-align: left;
-  border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--text);
-  transition: 0.15s;
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; text-align: left;
+  flex: 0 0 auto; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+  color: var(--text); transition: 0.15s;
 }
 .dock-item:hover { background: rgba(255, 255, 255, 0.065); border-color: var(--line-2); }
+.dock-item.image-item { height: 78px; padding: 6px 8px; }
+.dock-item.file-item { height: 60px; }
+.dock-item.text-item { align-items: flex-start; height: auto; padding: 10px 11px; }
 .dock-thumb {
   width: 42px; height: 42px; border-radius: 9px; overflow: hidden; flex: 0 0 auto;
   display: grid; place-items: center; background: #0c0e14; color: var(--dim);
 }
 .dock-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .dock-thumb svg { width: 18px; height: 18px; }
+.dock-item.image-item .dock-thumb { width: 64px; height: 64px; border-radius: 10px; }
 .dock-thumb.text { color: #c3b5ff; background: rgba(124, 92, 255, 0.14); }
 .dock-info { flex: 1; min-width: 0; }
 .dock-info b { display: block; font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dock-info small { display: block; margin-top: 3px; font-size: 9.5px; color: var(--dim); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dock-empty { margin: 28px 8px; text-align: center; font-size: 11.5px; color: var(--dim); line-height: 1.8; }
-.dock-foot { flex: 0 0 auto; padding: 8px 12px 11px; text-align: center; font-size: 9px; color: #4c5262; letter-spacing: 0.3px; border-top: 1px solid rgba(255, 255, 255, 0.045); }
+.dock-text-mark { flex: 0 0 auto; width: 20px; height: 20px; color: #c3b5ff; margin-top: 1px; }
+.dock-text-mark svg { width: 16px; height: 16px; }
+.dock-text-body {
+  display: block; margin-top: 5px; color: var(--text); font-size: 11.5px; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-word; font-weight: 400;
+}
+.dock-meta { display: block; margin-top: 4px; font-size: 9.5px; color: var(--dim); font-family: var(--mono); }
+.dock-empty { margin: 36px 8px; text-align: center; font-size: 11.5px; color: var(--dim); line-height: 1.8; }

@@ -188,21 +188,12 @@
 </div>
 
 <div class="dock-bubble" id="dockBubble" title="最近收到 · 悬停展开">
-  <span class="dock-bubble-mark"><svg><use href="#i-arrow"/></svg></span>
-  <i class="dock-bubble-dot"></i>
+  <span class="dock-bubble-mark"><svg viewBox="0 0 24 24"><defs><linearGradient id="dockArrowGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8a9ff"/></linearGradient></defs><path d="M12 19.5V5M5.8 11L12 4.8 18.2 11M6.5 19.5h11" fill="none" stroke="rgba(5,7,12,.55)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19.5V5M5.8 11L12 4.8 18.2 11M6.5 19.5h11" fill="none" stroke="url(#dockArrowGradient)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 </div>
 
 <div class="dock-panel" id="dockPanel">
-  <header class="dock-head">
-    <div class="dock-head-copy">
-      <span class="dock-kicker">最近收到</span>
-      <h2>星传</h2>
-      <p id="dockStatus">等待连接</p>
-    </div>
-    <button class="dock-restore" id="dockRestore" type="button"><svg><use href="#i-external"/></svg>打开主窗口</button>
-  </header>
+  <button class="dock-restore" id="dockRestore" type="button" title="打开主窗口" aria-label="打开主窗口"><svg><use href="#i-external"/></svg></button>
   <div class="dock-list" id="dockList"></div>
-  <footer class="dock-foot">悬停展开 · 移开自动收起</footer>
 </div>
 
 <script src="qr.js"></script>
